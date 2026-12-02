@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>積分クエスト - 覇者の塔</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <!-- 背景レイヤー -->
+    <div class="background-layer" id="bgLayer"></div>
+
+    <!-- ==========================================
+         共通上部ヘッダー（バトル中以外に表示）
+    =========================================== -->
+    <header class="top-header" id="globalHeader">
+      <!-- 左上：ユーザー名 & スタミナ -->
+      <div class="user-info-box">
+        <div class="user-name" id="userName">プレイヤー太郎</div>
+        <div class="stamina-container">
+          <span class="stamina-label">スタミナ</span>
+          <div class="stamina-bar-bg">
+            <div class="stamina-bar-fill" id="staminaBar" style="width: 60%;"></div>
+            <span class="stamina-text" id="staminaText">200 / 335</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央：名声 -->
+      <div class="fame-badge">
+        <span class="fame-label">名声</span>
+        <span class="fame-value" id="fameValue">120</span>
+      </div>
+
+      <!-- 右上：オーブ & コイン -->
+      <div class="currency-box">
+        <div class="currency-item orb">
+          <span class="currency-icon">🔮</span>
+          <span class="currency-value" id="orbCount">218</span>
+          <button class="add-btn" onclick="alert('オーブ購入画面（準備中）')">+</button>
+        </div>
+        <div class="currency-item coin">
+          <span class="currency-icon">🪙</span>
+          <span class="currency-value" id="coinCount">23,704,550</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         画面A：ホーム画面
+    =========================================== -->
+    <div class="screen active" id="homeScreen">
+      <main class="main-character-area">
+        <div class="character-placeholder" id="leaderCharacter">
+          <div class="char-aura"></div>
+          <div class="char-figure">⚔️</div>
+          <div class="char-caption">リーダーキャラクター立ち絵</div>
+        </div>
+      </main>
+
+      <section class="action-area">
+        <button class="action-btn mission-btn" data-action="ミッション">
+          <span class="btn-icon">📋</span>
+          <span class="btn-text">ミッション</span>
+        </button>
+
+        <button class="action-btn quest-btn" id="openQuestBtn">
+          <span class="quest-ring"></span>
+          <span class="btn-text">クエスト</span>
+        </button>
+
+        <button class="action-btn multi-btn" data-action="マルチ参加">
+          <span class="btn-icon">👥</span>
+          <span class="btn-text">マルチ参加</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- ==========================================
+         画面B：クエスト選択画面（覇者の塔 & 訓練場）
+    =========================================== -->
+    <div class="screen" id="questScreen">
+      <div class="quest-stage-area">
+        <div class="magic-circle"></div>
+
+        <div class="quest-nodes-row">
+          <!-- 左：覇者の塔 -->
+          <button class="quest-node-btn" id="openTowerBtn">
+            <div class="node-icon-wrap tower-glow">
+              <span class="node-icon">🗼</span>
+            </div>
+            <span class="node-label">覇者の塔</span>
+          </button>
+
+          <!-- 右：訓練場 -->
+          <button class="quest-node-btn" id="openTrainingBtn">
+            <div class="node-icon-wrap training-glow">
+              <span class="node-icon">⚔️</span>
+            </div>
+            <span class="node-label">訓練場</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         画面C：覇者の塔（エリア選択：1〜10階 / 11階〜最上階）
+    =========================================== -->
+    <div class="screen" id="towerAreaScreen">
+      <div class="sub-header">
+        <button class="back-btn" id="backToQuestBtn">⬅</button>
+        <h2 class="sub-title">覇者の塔</h2>
+        <button class="reset-debug-btn" id="resetTowerBtn">リセット</button>
+      </div>
+
+      <div class="tower-area-list">
+        <!-- 上段：覇者の塔（11階〜最上階） -->
+        <div class="tower-banner locked" id="areaUpperBanner">
+          <div class="banner-badge" id="upperBadge">🔒 LOCKED</div>
+          <div class="banner-body">
+            <div class="banner-text-group">
+              <div class="banner-title">覇者の塔（11階〜最上階）</div>
+              <div class="banner-sub" id="upperSubText">※1階〜10階をすべてクリアで解放</div>
+            </div>
+            <div class="banner-thumb upper-thumb">⚡🗼⚡</div>
+          </div>
+          <div class="lock-overlay" id="upperLockOverlay">
+            <span>🔒 1階〜10階を全クリアで解放</span>
+          </div>
+        </div>
+
+        <!-- 下段：覇者の塔（1階〜10階） -->
+        <div class="tower-banner" id="areaLowerBanner">
+          <div class="banner-badge new" id="lowerBadge">NEW</div>
+          <div class="banner-body">
+            <div class="banner-text-group">
+              <div class="banner-title">覇者の塔（1階〜10階）</div>
+              <div class="banner-sub" id="lowerSubText">クリア状況: 0 / 10 階</div>
+            </div>
+            <div class="banner-thumb lower-thumb">🗼</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         画面D：覇者の塔（各階層ステージ選択画面）
+    =========================================== -->
+    <div class="screen" id="towerFloorScreen">
+      <div class="sub-header">
+        <button class="back-btn" id="backToTowerAreaBtn">⬅</button>
+        <h2 class="sub-title">覇者の塔</h2>
+      </div>
+
+      <div class="floor-screen-wrapper">
+        <!-- 上部に固定表示される選択中エリアバナー -->
+        <div class="tower-banner header-banner">
+          <div class="banner-badge new" id="selectedAreaBadge">NEW</div>
+          <div class="banner-body">
+            <div class="banner-text-group">
+              <div class="banner-title" id="selectedAreaTitle">覇者の塔（1階〜10階）</div>
+              <div class="banner-sub" id="selectedAreaSub">クリア状況: 0 / 10 階</div>
+            </div>
+            <div class="banner-thumb lower-thumb" id="selectedAreaThumb">🗼</div>
+          </div>
+        </div>
+
+        <!-- 階層カード一覧（上が高い階、下が低い階） -->
+        <div class="floor-list" id="floorListContainer"></div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         画面E：バトル画面（敵1体 vs 味方3体 & 4択不定積分）
+    =========================================== -->
+    <div class="screen" id="battleScreen">
+      <!-- 上半分：フィールド & 敵キャラエリア -->
+      <div class="battle-upper-field" id="battleField">
+        <!-- 右上：階層 & WAVE数（1/3戦目〜3/3戦目） -->
+        <div class="battle-top-bar">
+          <div class="battle-floor-badge" id="battleFloorName">1階 始まりの試練</div>
+          <div class="battle-wave-badge" id="battleWaveText">WAVE 1 / 3</div>
+        </div>
+
+        <!-- 敵キャラカード（右下に星を表示） -->
+        <div class="enemy-stage">
+          <div class="enemy-card" id="enemyCard">
+            <div class="enemy-name-tag" id="enemyName">スライムナイト</div>
+            <div class="enemy-sprite" id="enemySprite">👹</div>
+            <!-- 右下の星（残りHP） -->
+            <div class="enemy-star-badge" id="enemyStarBadge">
+              <span class="star-icon">★</span>
+              <span class="star-count" id="enemyStars">3</span>
+            </div>
+          </div>
+          <!-- ダメージ・メッセージポップアップ -->
+          <div class="battle-toast" id="battleToast"></div>
+        </div>
+
+        <!-- 中央境界：味方キャラ3体 & HPバー -->
+        <div class="ally-party-row">
+          <div class="ally-card" id="ally0">
+            <div class="ally-avatar">🧙‍♂️</div>
+            <div class="ally-hp-bg"><div class="ally-hp-fill" style="width:100%"></div></div>
+          </div>
+          <div class="ally-card" id="ally1">
+            <div class="ally-avatar">🧝‍♀️</div>
+            <div class="ally-hp-bg"><div class="ally-hp-fill" style="width:100%"></div></div>
+          </div>
+          <div class="ally-card" id="ally2">
+            <div class="ally-avatar">🛡️</div>
+            <div class="ally-hp-bg"><div class="ally-hp-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下半分：操作パネルエリア（難易度4パネル ⇔ 問題＆4択） -->
+      <div class="battle-lower-panel">
+        <!-- 状態1：難易度（★1〜★5）4パネル選択 -->
+        <div class="difficulty-grid" id="difficultyPanelView">
+          <!-- JSで4枚生成 -->
+        </div>
+
+        <!-- 状態2：不定積分問題 ＋ 制限時間ゲージ ＋ 4択 -->
+        <div class="quiz-view" id="quizPanelView" style="display: none;">
+          <div class="question-box">
+            <div class="question-meta">
+              <span id="quizDiffLabel">難易度：★★</span>
+              <span id="quizTimerText">残り 15.0秒</span>
+            </div>
+            <div class="question-formula" id="questionFormula">
+              <!-- 数式をHTMLで綺麗に描画 -->
+            </div>
+            <!-- 水色の制限時間ゲージ -->
+            <div class="timer-bar-bg">
+              <div class="timer-bar-fill" id="timerBarFill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- ①〜④ 選択肢ボタン -->
+          <div class="choices-list" id="choicesList">
+            <!-- JSで4択生成 -->
+          </div>
+        </div>
+
+        <!-- 最下部：リタイアボタン & パーティHP数値 -->
+        <div class="battle-bottom-bar">
+          <button class="retire-btn" id="openRetireModalBtn">リタイア</button>
+          <div class="party-hp-status" id="partyHpText">PARTY HP: 100 / 100</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル類（ステージ詳細 / リタイア確認 / リザルト）
+    =========================================== -->
+    <!-- ステージ詳細モーダル -->
+    <div class="modal-backdrop" id="detailModal">
+      <div class="detail-modal-box">
+        <div class="detail-modal-header">
+          <span id="detailModalTitle">1階 ステージ詳細</span>
+        </div>
+        <div class="detail-modal-body" id="detailModalBody"></div>
+        <button class="detail-close-btn" id="closeDetailModalBtn">閉じる</button>
+      </div>
+    </div>
+
+    <!-- リタイア確認モーダル -->
+    <div class="modal-backdrop" id="retireModal">
+      <div class="detail-modal-box">
+        <div class="detail-modal-header" style="background: linear-gradient(90deg, #dc2626, #7f1d1d);">
+          <span>リタイア確認</span>
+        </div>
+        <div class="detail-modal-body" style="text-align:center;">
+          <p>本当にバトルをリタイアしますか？</p>
+          <p style="font-size:12px; color:#94a3b8;">※進行中のバトルデータは破棄されます</p>
+        </div>
+        <div style="display:flex; gap:10px; padding:0 16px 14px;">
+          <button class="detail-close-btn" id="cancelRetireBtn" style="margin:0; flex:1;">続ける</button>
+          <button class="detail-close-btn" id="confirmRetireBtn" style="margin:0; flex:1; background:#dc2626; border-color:#fca5a5;">リタイアする</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- バトル結果（クリア / 敗北）モーダル -->
+    <div class="modal-backdrop" id="resultModal">
+      <div class="detail-modal-box">
+        <div class="detail-modal-header" id="resultModalHeader">
+          <span id="resultModalTitle">STAGE CLEAR!</span>
+        </div>
+        <div class="detail-modal-body" id="resultModalBody" style="text-align:center;"></div>
+        <button class="detail-close-btn" id="closeResultModalBtn" style="background:#0284c7; border-color:#7dd3fc;">塔へ戻る</button>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         最下部フッター（5つのタブ：バトル中は非表示）
+    =========================================== -->
+    <nav class="bottom-nav" id="globalFooter">
+      <button class="nav-item active" data-tab="ホーム">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">ホーム</span>
+      </button>
+      <button class="nav-item" data-tab="モンスター">
+        <span class="nav-icon">🐉</span>
+        <span class="nav-label">モンスター</span>
+      </button>
+      <button class="nav-item" data-tab="フレンド">
+        <span class="nav-icon">🤝</span>
+        <span class="nav-label">フレンド</span>
+      </button>
+      <button class="nav-item" data-tab="ガチャ">
+        <span class="nav-icon">✨</span>
+        <span class="nav-label">ガチャ</span>
+      </button>
+      <button class="nav-item" data-tab="克服">
+        <span class="nav-icon">🔥</span>
+        <span class="nav-label">克服</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+}
+
+body {
+  background-color: #111827;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* スマホ縦画面フレーム */
+.game-container {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 850px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+  border: 2px solid #374151;
+}
+
+/* 背景レイヤー */
+.background-layer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0284c7 0%, #7dd3fc 55%, #166534 75%, #064e3b 100%);
+  z-index: 0;
+  transition: background 0.3s ease;
+}
+
+.background-layer.quest-bg {
+  background: radial-gradient(circle at center, #0f766e 0%, #064e3b 55%, #022c22 100%);
+}
+
+.background-layer.tower-bg {
+  background: repeating-linear-gradient(
+    0deg,
+    #072f3d 0px,
+    #072f3d 18px,
+    #0b4559 18px,
+    #0b4559 20px
+  );
+}
+
+.background-layer.battle-bg {
+  background: #0f172a;
+}
+
+/* 画面切り替えコンテナ */
+.screen {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ① 上部ヘッダー */
+.top-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+  border-bottom: 2px solid #38bdf8;
+  gap: 6px;
+}
+
+.user-info-box {
+  flex: 1;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #fff;
+}
+
+.user-name {
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stamina-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stamina-label {
+  font-size: 9px;
+  color: #fb923c;
+  font-weight: bold;
+}
+
+.stamina-bar-bg {
+  position: relative;
+  height: 14px;
+  background: #1e293b;
+  border-radius: 7px;
+  border: 1px solid #64748b;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stamina-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #ea580c, #facc15);
+}
+
+.stamina-text {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px #000;
+}
+
+/* 中央：名声バッジ */
+.fame-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1e3a8a 0%, #0f172a 100%);
+  border: 3px solid #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.fame-label {
+  font-size: 10px;
+  color: #bae6fd;
+  font-weight: bold;
+}
+
+.fame-value {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* 右上：オーブ & コイン */
+.currency-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.currency-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 3px 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.currency-value {
+  margin-left: auto;
+  margin-right: 4px;
+}
+
+.add-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: #22c55e;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* ==========================================
+   ホーム画面
+=========================================== */
+.main-character-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.character-placeholder {
+  position: relative;
+  width: 260px;
+  height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.character-placeholder:active {
+  transform: scale(0.97);
+}
+
+.char-aura {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, transparent 70%);
+}
+
+.char-figure {
+  font-size: 110px;
+  z-index: 1;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5));
+}
+
+.char-caption {
+  margin-top: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.action-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 14px;
+  gap: 8px;
+}
+
+.action-btn {
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.1s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.action-btn:active {
+  transform: scale(0.94);
+}
+
+.mission-btn {
+  flex: 1;
+  height: 52px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 2px solid #93c5fd;
+  font-size: 13px;
+}
+
+.quest-btn {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #38bdf8 0%, #0284c7 70%, #0369a1 100%);
+  border: 4px solid #e0f2fe;
+  font-size: 20px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+  flex-shrink: 0;
+  margin-top: -24px;
+}
+
+.multi-btn {
+  flex: 1;
+  height: 52px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  border: 2px solid #fde68a;
+  font-size: 13px;
+}
+
+/* ==========================================
+   クエスト選択画面（覇者の塔 & 訓練場）
+=========================================== */
+.quest-stage-area {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.magic-circle {
+  position: absolute;
+  width: 310px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.45) 0%, rgba(20, 184, 166, 0.15) 60%, transparent 75%);
+  border: 3px solid rgba(94, 234, 212, 0.7);
+  box-shadow: 0 0 30px rgba(45, 212, 191, 0.6), inset 0 0 20px rgba(45, 212, 191, 0.5);
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+.quest-nodes-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.quest-node-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.15s ease;
+}
+
+.quest-node-btn:active {
+  transform: scale(0.93);
+}
+
+.node-icon-wrap {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #99f6e4;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(45, 212, 191, 0.7);
+}
+
+.tower-glow {
+  background: radial-gradient(circle, #1e3a8a 0%, #0f172a 85%);
+}
+
+.training-glow {
+  background: radial-gradient(circle, #9a3412 0%, #431407 85%);
+}
+
+.node-icon {
+  font-size: 54px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+}
+
+.node-label {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  padding: 5px 16px;
+  border-radius: 14px;
+  border: 2px solid #5eead4;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+}
+
+/* ==========================================
+   覇者の塔：サブヘッダー & エリアバナー & 階層リスト
+=========================================== */
+.sub-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-bottom: 2px solid #64748b;
+  padding: 8px 12px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 48px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid #93c5fd;
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.back-btn:active {
+  transform: scale(0.94);
+}
+
+.sub-title {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: 0 2px 4px #000;
+  flex: 1;
+}
+
+.reset-debug-btn {
+  background: #334155;
+  color: #cbd5e1;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tower-area-list {
+  flex: 1;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tower-banner {
+  position: relative;
+  background: linear-gradient(180deg, #64748b 0%, #334155 50%, #1e293b 100%);
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.8);
+  transition: transform 0.12s ease;
+}
+
+.tower-banner:active {
+  transform: scale(0.98);
+}
+
+.tower-banner.header-banner {
+  cursor: default;
+  margin: 14px 10px 6px;
+  flex-shrink: 0;
+}
+
+.tower-banner.header-banner:active {
+  transform: none;
+}
+
+.banner-badge {
+  position: absolute;
+  top: -11px;
+  left: 10px;
+  padding: 1px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+  z-index: 3;
+}
+
+.banner-badge.new {
+  background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+}
+
+.banner-badge.clear {
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+  color: #1e1b18;
+  border-color: #fef08a;
+}
+
+.banner-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 1.5px solid #475569;
+  border-radius: 5px;
+  padding: 8px 10px;
+  gap: 10px;
+}
+
+.banner-title {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 2px 3px #000;
+  margin-bottom: 4px;
+}
+
+.banner-sub {
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.banner-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  border: 2px solid #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.lower-thumb {
+  background: radial-gradient(circle, #0284c7 0%, #0f172a 100%);
+}
+
+.upper-thumb {
+  background: radial-gradient(circle, #7e22ce 0%, #0f172a 100%);
+}
+
+.tower-banner.locked {
+  border-color: #475569;
+}
+
+.lock-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.8);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 2px 4px #000;
+  z-index: 2;
+}
+
+.floor-screen-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.floor-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.floor-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #334155 0%, #1e293b 50%, #0f172a 100%);
+  border: 2px solid #94a3b8;
+  border-radius: 7px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.floor-plate:active {
+  transform: scale(0.98);
+}
+
+.floor-plate.floor-locked {
+  opacity: 0.55;
+  border-color: #475569;
+  cursor: not-allowed;
+}
+
+.floor-plate-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding-right: 8px;
+}
+
+.floor-plate-title {
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: 0 2px 3px #000;
+}
+
+.floor-plate-stamina {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #cbd5e1;
+}
+
+.stamina-orb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fb923c, #c2410c);
+  font-size: 10px;
+  border: 1px solid #fed7aa;
+}
+
+.stamina-num {
+  color: #38bdf8;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.detail-btn {
+  width: 52px;
+  height: 46px;
+  border-radius: 6px;
+  border: 2px solid #67e8f9;
+  background: linear-gradient(180deg, #06b6d4 0%, #0e7490 50%, #164e63 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.detail-btn:active {
+  transform: scale(0.93);
+}
+
+/* ==========================================
+   画面E：バトル画面（敵上半分 / 味方3体中央 / 4択下半分）
+=========================================== */
+.battle-upper-field {
+  position: relative;
+  height: 44%;
+  background: linear-gradient(180deg, #0284c7 0%, #38bdf8 45%, #15803d 65%, #14532d 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 10px 6px;
+  border-bottom: 3px solid #ca8a04;
+}
+
+.battle-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+}
+
+.battle-floor-badge {
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #38bdf8;
+}
+
+.battle-wave-badge {
+  background: radial-gradient(circle, #b45309, #451a03);
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 2px solid #facc15;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* 敵キャラ表示カード */
+.enemy-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.enemy-card {
+  position: relative;
+  width: 132px;
+  height: 148px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 3px solid #f87171;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+  transition: transform 0.15s ease;
+}
+
+.enemy-card.hit-shake {
+  animation: shakeAnim 0.35s ease;
+}
+
+@keyframes shakeAnim {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-6px); }
+}
+
+.enemy-name-tag {
+  position: absolute;
+  top: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #fecaca;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 1px 8px;
+  border-radius: 8px;
+}
+
+.enemy-sprite {
+  font-size: 68px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+}
+
+/* 敵カード右下の星（耐久値） */
+.enemy-star-badge {
+  position: absolute;
+  bottom: -8px;
+  right: -10px;
+  background: linear-gradient(180deg, #1e1b18 0%, #090d16 100%);
+  border: 2.5px solid #facc15;
+  border-radius: 14px;
+  padding: 2px 10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.9);
+}
+
+.star-icon {
+  color: #facc15;
+  font-size: 16px;
+  text-shadow: 0 0 6px #f59e0b;
+}
+
+.star-count {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+/* バトル中のダメージ・正解トースト */
+.battle-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 23, 42, 0.92);
+  color: #fde047;
+  border: 2px solid #facc15;
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 20;
+}
+
+.battle-toast.show {
+  opacity: 1;
+}
+
+/* 中央境界：味方キャラ3体 */
+.ally-party-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  z-index: 5;
+  margin-bottom: -14px;
+}
+
+.ally-card {
+  width: 68px;
+  background: #0f172a;
+  border: 2.5px solid #38bdf8;
+  border-radius: 8px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+}
+
+.ally-card.damage-flash {
+  border-color: #ef4444;
+  background: #450a0a;
+}
+
+.ally-avatar {
+  font-size: 32px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.ally-hp-bg {
+  width: 100%;
+  height: 7px;
+  background: #1e293b;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #475569;
+}
+
+.ally-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  transition: width 0.25s ease;
+}
+
+/* ==========================================
+   バトル下半分パネル（4パネル ⇔ 問題＆4択）
+=========================================== */
+.battle-lower-panel {
+  flex: 1;
+  background: radial-gradient(circle at center, #291d12 0%, #140d07 100%);
+  border-top: 3px solid #eab308;
+  padding: 18px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+/* 状態1：難易度（★1〜★5）4パネル */
+.difficulty-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 12px;
+  padding: 6px 4px;
+}
+
+.diff-panel-btn {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  border: 3px solid #94a3b8;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.7), inset 0 2px 4px #fff;
+  transition: transform 0.1s ease;
+}
+
+.diff-panel-btn:active {
+  transform: scale(0.95);
+}
+
+.diff-panel-btn.star-1 { border-color: #38bdf8; }
+.diff-panel-btn.star-2 { border-color: #22c55e; }
+.diff-panel-btn.star-3 { border-color: #eab308; }
+.diff-panel-btn.star-4 { border-color: #f97316; }
+.diff-panel-btn.star-5 { border-color: #ef4444; background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%); }
+
+.diff-stars-display {
+  font-size: 20px;
+  color: #f59e0b;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  letter-spacing: 1px;
+}
+
+.diff-power-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #1e293b;
+}
+
+/* 状態2：問題表示 ＋ 制限時間ゲージ ＋ 4択 */
+.quiz-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.question-box {
+  background: #140f0a;
+  border: 2.5px solid #eab308;
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: #ffffff;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.9);
+}
+
+.question-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: bold;
+  color: #fde047;
+  margin-bottom: 4px;
+}
+
+.question-formula {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+  padding: 4px 0;
+}
+
+/* 水色の制限時間ゲージ */
+.timer-bar-bg {
+  width: 100%;
+  height: 8px;
+  background: #27272a;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #52525b;
+  margin-top: 4px;
+}
+
+.timer-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #67e8f9);
+  transition: width 0.1s linear;
+}
+
+.timer-bar-fill.danger {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+/* ①〜④ 選択肢リスト */
+.choices-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.choice-btn {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  border: 2px solid #94a3b8;
+  border-radius: 20px;
+  padding: 5px 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+  min-height: 38px;
+}
+
+.choice-btn:active {
+  transform: scale(0.98);
+}
+
+.choice-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.choice-num.c1 { background: #9333ea; }
+.choice-num.c2 { background: #16a34a; }
+.choice-num.c3 { background: #2563eb; }
+.choice-num.c4 { background: #ea580c; }
+
+.choice-formula {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* 数式用の分数・積分記号スタイル */
+.math-int {
+  font-size: 1.35em;
+  margin-right: 3px;
+  font-family: "Times New Roman", serif;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  font-size: 0.82em;
+  margin: 0 2px;
+  line-height: 1.05;
+}
+
+.frac-top {
+  border-bottom: 1.5px solid currentColor;
+  padding: 0 2px;
+}
+
+.frac-bottom {
+  padding: 0 2px;
+}
+
+/* バトル最下部（リタイアボタン） */
+.battle-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid #451a03;
+}
+
+.retire-btn {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 1.5px solid #fca5a5;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.party-hp-status {
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* ==========================================
+   モーダル共通
+=========================================== */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.detail-modal-box {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+  color: #fff;
+}
+
+.detail-modal-header {
+  background: linear-gradient(90deg, #0284c7, #1e3a8a);
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  border-bottom: 1px solid #38bdf8;
+}
+
+.detail-modal-body {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-close-btn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 0 16px 14px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1.5px solid #94a3b8;
+  background: linear-gradient(180deg, #475569, #334155);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 最下部フッター（5つのナビゲーション） */
+.bottom-nav {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #0f172a;
+  border-top: 2px solid #334155;
+  height: 68px;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  border-right: 1px solid #1e293b;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.nav-item:last-child {
+  border-right: none;
+}
+
+.nav-item.active {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+  color: #ffffff;
+}
+
+.nav-icon {
+  font-size: 20px;
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+// ==========================================
+// 1. プレイヤー＆塔の進行データ
+// ==========================================
+const playerData = {
+  name: "プレイヤー太郎",
+  staminaCurrent: 200,
+  staminaMax: 335,
+  fame: 120,
+  orbs: 218,
+  coins: 23704550
+};
+
+let clearedFloor = Number(localStorage.getItem("towerClearedFloor") || 0);
+const MAX_FLOOR = 20;
+
+const floorMasterData = {
+  1:  { title: "始まりの試練", stamina: 10, enemyStars: [1, 2, 2], boss: "火の番人", reward: "オーブ ×1" },
+  2:  { title: "蒼き水流の回廊", stamina: 12, enemyStars: [2, 2, 3], boss: "水霊の騎士", reward: "オーブ ×1" },
+  3:  { title: "翠風の迷宮", stamina: 14, enemyStars: [2, 3, 3], boss: "樹海の守護者", reward: "オーブ ×1" },
+  4:  { title: "閃光の祭壇", stamina: 16, enemyStars: [2, 3, 4], boss: "光翼の使徒", reward: "オーブ ×1" },
+  5:  { title: "常闇の深淵", stamina: 18, enemyStars: [3, 3, 5], boss: "冥府の魔導師", reward: "オーブ ×2" },
+  6:  { title: "紅蓮の溶岩洞", stamina: 20, enemyStars: [3, 4, 5], boss: "炎帝イフリート", reward: "オーブ ×1" },
+  7:  { title: "氷結の聖域", stamina: 22, enemyStars: [3, 4, 6], boss: "氷姫フリージア", reward: "オーブ ×1" },
+  8:  { title: "暴風の尖塔", stamina: 24, enemyStars: [4, 4, 6], boss: "風神シルフィード", reward: "オーブ ×1" },
+  9:  { title: "聖なる審判の間", stamina: 26, enemyStars: [4, 5, 7], boss: "大天使ミカエル", reward: "オーブ ×2" },
+  10: { title: "封印の破壊神 -序-", stamina: 30, enemyStars: [4, 5, 8], boss: "破壊神バベル（序）", reward: "オーブ ×5" },
+  11: { title: "非天の迷宮", stamina: 35, enemyStars: [5, 5, 7], boss: "幻影の魔獣", reward: "オーブ ×2" },
+  12: { title: "蒼天の凍獄", stamina: 35, enemyStars: [5, 6, 7], boss: "絶対零度の竜", reward: "オーブ ×2" },
+  13: { title: "翠緑の魔境", stamina: 35, enemyStars: [5, 6, 8], boss: "古代樹の覇王", reward: "オーブ ×2" },
+  14: { title: "白銀の聖城", stamina: 35, enemyStars: [6, 6, 8], boss: "聖騎士団長", reward: "オーブ ×2" },
+  15: { title: "漆黒の煉獄", stamina: 35, enemyStars: [6, 7, 9], boss: "暗黒竜バハムート", reward: "オーブ ×3" },
+  16: { title: "灼熱の戦場", stamina: 40, enemyStars: [6, 7, 9], boss: "戦神アレス", reward: "オーブ ×2" },
+  17: { title: "深海の神殿", stamina: 40, enemyStars: [7, 7, 9], boss: "海神ポセイドン", reward: "オーブ ×2" },
+  18: { title: "天衝く雷鳴", stamina: 40, enemyStars: [7, 8, 10], boss: "雷帝ゼウス", reward: "オーブ ×3" },
+  19: { title: "終焉への序曲", stamina: 45, enemyStars: [8, 8, 10], boss: "虚無の使者", reward: "オーブ ×3" },
+  20: { title: "覇者の頂・破壊神", stamina: 50, enemyStars: [8, 9, 10], boss: "真・破壊神バベル", reward: "オーブ ×10" }
+};
+
+// ==========================================
+// 2. 不定積分問題データベース（★1〜★5）
+// ==========================================
+function frac(top, bottom) {
+  return '<span class="frac"><span class="frac-top">' + top + '</span><span class="frac-bottom">' + bottom + '</span></span>';
+}
+const intSign = '<span class="math-int">∫</span>';
+
+const TIME_LIMIT_BY_STAR = { 1: 15, 2: 22, 3: 30, 4: 40, 5: 50 };
+
+const integralQuestions = {
+  1: [
+    { q: intSign + ' x<sup>2</sup> dx', choices: [frac(1, 3) + 'x<sup>3</sup> + C', '2x + C', frac(1, 2) + 'x<sup>3</sup> + C', '3x<sup>3</sup> + C'], ans: 0 },
+    { q: intSign + ' (3x<sup>2</sup> - 4x + 1) dx', choices: ['6x - 4 + C', 'x<sup>3</sup> - 2x<sup>2</sup> + x + C', 'x<sup>3</sup> - 4x<sup>2</sup> + x + C', frac(1, 3) + 'x<sup>3</sup> - 2x<sup>2</sup> + C'], ans: 1 },
+    { q: intSign + ' cos x dx', choices: ['-sin x + C', 'tan x + C', 'sin x + C', '-cos x + C'], ans: 2 },
+    { q: intSign + ' sin x dx', choices: ['cos x + C', '-cos x + C', '-sin x + C', frac(1, 2) + 'sin<sup>2</sup>x + C'], ans: 1 },
+    { q: intSign + ' e<sup>x</sup> dx', choices: ['xe<sup>x-1</sup> + C', 'log|x| + C', 'e<sup>x</sup> + C', frac('e<sup>x+1</sup>', 'x+1') + ' + C'], ans: 2 },
+    { q: intSign + ' ' + frac(1, 'x') + ' dx', choices: ['-' + frac(1, 'x<sup>2</sup>') + ' + C', 'log|x| + C', 'e<sup>x</sup> + C', frac(1, 2) + 'x<sup>2</sup> + C'], ans: 1 }
+  ],
+  2: [
+    { q: intSign + ' √x dx', choices: [frac(2, 3) + 'x√x + C', frac(1, '2√x') + ' + C', frac(3, 2) + 'x√x + C', '2√x + C'], ans: 0 },
+    { q: intSign + ' ' + frac('dx', 'x<sup>2</sup>'), choices: ['log(x<sup>2</sup>) + C', '-' + frac(1, 'x') + ' + C', frac(1, 'x') + ' + C', '-' + frac(2, 'x<sup>3</sup>') + ' + C'], ans: 1 },
+    { q: intSign + ' ' + frac(1, 'cos<sup>2</sup>(x/2)') + ' dx', choices: [frac(1, 2) + 'tan(' + frac('x', 2) + ') + C', '2tan(' + frac('x', 2) + ') + C', 'tan(' + frac('x', 2) + ') + C', '-2tan(' + frac('x', 2) + ') + C'], ans: 1 },
+    { q: intSign + ' sin πx dx', choices: ['-π cos πx + C', frac(1, 'π') + 'cos πx + C', '-' + frac(1, 'π') + 'cos πx + C', '-cos πx + C'], ans: 2 },
+    { q: intSign + ' 2<sup>x</sup> dx', choices: ['2<sup>x</sup> log 2 + C', frac('2<sup>x</sup>', 'log 2') + ' + C', frac('2<sup>x+1</sup>', 'x+1') + ' + C', '2<sup>x</sup> + C'], ans: 1 },
+    { q: intSign + ' tan<sup>2</sup>x dx', choices: ['tan x - x + C', 'tan x + x + C', frac(1, 3) + 'tan<sup>3</sup>x + C', frac(2, 'cos<sup>2</sup>x') + ' + C'], ans: 0 },
+    { q: intSign + ' ' + frac('e<sup>2x</sup> - 1', 'e<sup>x</sup> - 1') + ' dx', choices: ['e<sup>x</sup> - x + C', 'e<sup>x</sup> + x + C', 'e<sup>2x</sup> + x + C', 'log|e<sup>x</sup> - 1| + C'], ans: 1 }
+  ],
+  3: [
+    { q: intSign + ' x<sup>2</sup>(x<sup>3</sup> + 1)<sup>4</sup> dx', choices: [frac(1, 5) + '(x<sup>3</sup> + 1)<sup>5</sup> + C', frac(1, 15) + '(x<sup>3</sup> + 1)<sup>5</sup> + C', frac(1, 3) + '(x<sup>3</sup> + 1)<sup>5</sup> + C', '12x(x<sup>3</sup> + 1)<sup>3</sup> + C'], ans: 1 },
+    { q: intSign + ' ' + frac('2x + 1', 'x<sup>2</sup> + x + 1') + ' dx', choices: ['log(x<sup>2</sup> + x + 1) + C', '-' + frac(1, '(x<sup>2</sup>+x+1)<sup>2</sup>') + ' + C', '2log(x<sup>2</sup> + x + 1) + C', frac(1, 2) + 'log(x<sup>2</sup> + x + 1) + C'], ans: 0 },
+    { q: intSign + ' tan x dx', choices: ['log|cos x| + C', '-log|cos x| + C', 'log|sin x| + C', frac(1, 'cos<sup>2</sup>x') + ' + C'], ans: 1 },
+    { q: intSign + ' ' + frac('dx', 'x log x'), choices: ['log|log x| + C', frac(1, 2) + '(log x)<sup>2</sup> + C', '-' + frac(1, '(log x)<sup>2</sup>') + ' + C', 'x log x - x + C'], ans: 0 },
+    { q: intSign + ' cos<sup>2</sup>θ sin θ dθ', choices: [frac(1, 3) + 'cos<sup>3</sup>θ + C', '-' + frac(1, 3) + 'cos<sup>3</sup>θ + C', frac(1, 3) + 'sin<sup>3</sup>θ + C', '-cos<sup>3</sup>θ + C'], ans: 1 },
+    { q: intSign + ' ' + frac('e<sup>x</sup>', '(e<sup>x</sup> + 1)<sup>2</sup>') + ' dx', choices: ['log(e<sup>x</sup> + 1) + C', '-' + frac(1, 'e<sup>x</sup> + 1') + ' + C', frac(1, 'e<sup>x</sup> + 1') + ' + C', '-' + frac(1, '2(e<sup>x</sup>+1)<sup>2</sup>') + ' + C'], ans: 1 }
+  ],
+  4: [
+    { q: intSign + ' x e<sup>x</sup> dx', choices: ['(x + 1)e<sup>x</sup> + C', '(x - 1)e<sup>x</sup> + C', 'x e<sup>x</sup> - 1 + C', frac(1, 2) + 'x<sup>2</sup>e<sup>x</sup> + C'], ans: 1 },
+    { q: intSign + ' x log x dx', choices: [frac(1, 2) + 'x<sup>2</sup>log x - ' + frac(1, 4) + 'x<sup>2</sup> + C', frac(1, 2) + 'x<sup>2</sup>log x + ' + frac(1, 4) + 'x<sup>2</sup> + C', 'x log x - x + C', frac(1, 2) + 'x<sup>2</sup>log x - ' + frac(1, 2) + 'x<sup>2</sup> + C'], ans: 0 },
+    { q: intSign + ' x√(x + 1) dx', choices: [frac(2, 5) + '(x+1)<sup>2</sup>√(x+1) - ' + frac(2, 3) + '(x+1)√(x+1) + C', frac(2, 3) + 'x(x+1)√(x+1) + C', frac(2, 5) + '(x+1)<sup>2</sup>√(x+1) + ' + frac(2, 3) + '(x+1)√(x+1) + C', frac(1, 2) + 'x<sup>2</sup>√(x+1) + C'], ans: 0 },
+    { q: intSign + ' ' + frac(1, '1 + e<sup>x</sup>') + ' dx', choices: ['log(1 + e<sup>x</sup>) + C', 'x - log(1 + e<sup>x</sup>) + C', 'x + log(1 + e<sup>x</sup>) + C', '-log(1 + e<sup>-x</sup>) + C'], ans: 1 },
+    { q: intSign + ' e<sup>x</sup> cos x dx', choices: [frac(1, 2) + 'e<sup>x</sup>(sin x + cos x) + C', frac(1, 2) + 'e<sup>x</sup>(sin x - cos x) + C', 'e<sup>x</sup>(sin x + cos x) + C', frac(1, 2) + 'e<sup>x</sup>(cos x - sin x) + C'], ans: 0 }
+  ],
+  5: [
+    { q: intSign + ' ' + frac('dx', 'cos x'), choices: [frac(1, 2) + 'log|' + frac('1 + sin x', '1 - sin x') + '| + C', 'log|tan x| + C', '-' + frac(1, 'sin x') + ' + C', 'log|1 + cos x| + C'], ans: 0 },
+    { q: intSign + ' ' + frac('dx', 'sin x cos x'), choices: ['log|tan x| + C', '-log|tan x| + C', frac(1, 2) + 'log|sin 2x| + C', 'tan x - cot x + C'], ans: 0 },
+    { q: intSign + ' (cos x - x sin x) dx', choices: ['x cos x + C', 'x sin x + C', '-x cos x + C', 'sin x + x cos x + C'], ans: 0 },
+    { q: intSign + ' ' + frac(1, '1 + e<sup>-x</sup>') + ' dx', choices: ['log(e<sup>x</sup> + 1) + C', 'log(1 + e<sup>-x</sup>) + C', 'x - log(e<sup>x</sup> + 1) + C', '-' + frac(1, '1+e<sup>-x</sup>') + ' + C'], ans: 0 },
+    { q: intSign + ' √(x<sup>2</sup> + 1) dx', choices: [frac(1, 2) + '{x√(x<sup>2</sup>+1) + log(x + √(x<sup>2</sup>+1))} + C', 'x√(x<sup>2</sup>+1) + log(x + √(x<sup>2</sup>+1)) + C', frac(2, 3) + '(x<sup>2</sup>+1)√(x<sup>2</sup>+1) + C', frac(1, 2) + '{x√(x<sup>2</sup>+1) - log(x + √(x<sup>2</sup>+1))} + C'], ans: 0 }
+  ]
+};
+
+// ==========================================
+// 3. 画面要素の取得と基本ナビゲーション
+// ==========================================
+const screens = {
+  home: document.getElementById("homeScreen"),
+  quest: document.getElementById("questScreen"),
+  towerArea: document.getElementById("towerAreaScreen"),
+  towerFloor: document.getElementById("towerFloorScreen"),
+  battle: document.getElementById("battleScreen")
+};
+const bgLayer = document.getElementById("bgLayer");
+const globalHeader = document.getElementById("globalHeader");
+const globalFooter = document.getElementById("globalFooter");
+
+function renderHeader() {
+  document.getElementById("userName").textContent = playerData.name;
+  document.getElementById("fameValue").textContent = playerData.fame;
+  document.getElementById("orbCount").textContent = playerData.orbs.toLocaleString();
+  document.getElementById("coinCount").textContent = playerData.coins.toLocaleString();
+
+  const staminaPercent = Math.min(100, (playerData.staminaCurrent / playerData.staminaMax) * 100);
+  document.getElementById("staminaBar").style.width = staminaPercent + "%";
+  document.getElementById("staminaText").textContent = playerData.staminaCurrent + "/" + playerData.staminaMax;
+}
+
+function switchScreen(targetKey) {
+  Object.values(screens).forEach((s) => s.classList.remove("active"));
+  screens[targetKey].classList.add("active");
+
+  bgLayer.classList.remove("quest-bg", "tower-bg", "battle-bg");
+
+  if (targetKey === "battle") {
+    globalHeader.style.display = "none";
+    globalFooter.style.display = "none";
+    bgLayer.classList.add("battle-bg");
+  } else {
+    globalHeader.style.display = "flex";
+    globalFooter.style.display = "grid";
+    if (targetKey === "quest") bgLayer.classList.add("quest-bg");
+    if (targetKey === "towerArea" || targetKey === "towerFloor") bgLayer.classList.add("tower-bg");
+  }
+}
+
+// ==========================================
+// 4. 覇者の塔（エリア選択 & 階層リスト）
+// ==========================================
+function renderTowerAreas() {
+  const lowerClearedCount = Math.min(10, clearedFloor);
+  const isLowerAllCleared = clearedFloor >= 10;
+
+  const lowerBadge = document.getElementById("lowerBadge");
+  const lowerSubText = document.getElementById("lowerSubText");
+  if (isLowerAllCleared) {
+    lowerBadge.textContent = "突破!";
+    lowerBadge.className = "banner-badge clear";
+    lowerSubText.textContent = "全10階突破済み！";
+  } else {
+    lowerBadge.textContent = "NEW";
+    lowerBadge.className = "banner-badge new";
+    lowerSubText.textContent = "クリア状況: " + lowerClearedCount + " / 10 階";
+  }
+
+  const upperBanner = document.getElementById("areaUpperBanner");
+  const upperBadge = document.getElementById("upperBadge");
+  const upperSubText = document.getElementById("upperSubText");
+  const upperLockOverlay = document.getElementById("upperLockOverlay");
+
+  if (isLowerAllCleared) {
+    upperBanner.classList.remove("locked");
+    upperLockOverlay.style.display = "none";
+    upperBadge.textContent = clearedFloor >= MAX_FLOOR ? "突破!" : "NEW";
+    upperBadge.className = clearedFloor >= MAX_FLOOR ? "banner-badge clear" : "banner-badge new";
+    upperSubText.textContent = "クリア状況: " + (clearedFloor - 10) + " / " + (MAX_FLOOR - 10) + " 階";
+  } else {
+    upperBanner.classList.add("locked");
+    upperLockOverlay.style.display = "flex";
+    upperBadge.textContent = "🔒 LOCKED";
+    upperBadge.className = "banner-badge";
+    upperSubText.textContent = "※1階〜10階をすべてクリアで解放";
+  }
+}
+
+function openDetailModal(floor) {
+  const info = floorMasterData[floor];
+  document.getElementById("detailModalTitle").textContent = floor + "階 " + info.title;
+  document.getElementById("detailModalBody").innerHTML =
+    "<div><strong>消費スタミナ：</strong>" + info.stamina + "</div>" +
+    "<div><strong>出現敵（全3体）：</strong>★" + info.enemyStars.join(" → ★") + "</div>" +
+    "<div><strong>最奥ボス：</strong>" + info.boss + "</div>" +
+    "<div><strong>初クリア報酬：</strong>" + info.reward + "</div>";
+  document.getElementById("detailModal").classList.add("open");
+}
+
+document.getElementById("closeDetailModalBtn").addEventListener("click", () => {
+  document.getElementById("detailModal").classList.remove("open");
+});
+
+let currentAreaParams = { start: 1, end: 10, title: "覇者の塔（1階〜10階）", isUpper: false };
+
+function openFloorList(startFloor, endFloor, areaTitle, isUpper) {
+  currentAreaParams = { start: startFloor, end: endFloor, title: areaTitle, isUpper: isUpper };
+  const totalInArea = endFloor - startFloor + 1;
+  const clearedInArea = Math.max(0, Math.min(totalInArea, clearedFloor - (startFloor - 1)));
+  const isAreaAllCleared = clearedInArea >= totalInArea;
+
+  const areaBadge = document.getElementById("selectedAreaBadge");
+  areaBadge.textContent = isAreaAllCleared ? "突破!" : "NEW";
+  areaBadge.className = isAreaAllCleared ? "banner-badge clear" : "banner-badge new";
+
+  document.getElementById("selectedAreaTitle").textContent = areaTitle;
+  document.getElementById("selectedAreaSub").textContent = "クリア状況: " + clearedInArea + " / " + totalInArea + " 階";
+
+  const thumb = document.getElementById("selectedAreaThumb");
+  thumb.className = isUpper ? "banner-thumb upper-thumb" : "banner-thumb lower-thumb";
+  thumb.textContent = isUpper ? "⚡🗼⚡" : "🗼";
+
+  const container = document.getElementById("floorListContainer");
+  container.innerHTML = "";
+
+  for (let floor = endFloor; floor >= startFloor; floor--) {
+    const info = floorMasterData[floor];
+    const isCleared = floor <= clearedFloor;
+    const isCurrentChallenge = floor === clearedFloor + 1;
+    const isUnlocked = isCleared || isCurrentChallenge;
+
+    const plate = document.createElement("div");
+    plate.className = "floor-plate";
+    if (!isUnlocked) plate.classList.add("floor-locked");
+
+    let badgeHTML = "";
+    if (isCleared) badgeHTML = '<span class="banner-badge clear">突破!</span>';
+    else if (isCurrentChallenge) badgeHTML = '<span class="banner-badge new">NEW</span>';
+
+    plate.innerHTML =
+      badgeHTML +
+      '<div class="floor-plate-left">' +
+        '<div class="floor-plate-title">' + floor + '階 ' + info.title + '</div>' +
+        '<div class="floor-plate-stamina">' +
+          '消費 <span class="stamina-orb-icon">🔥</span>：<span class="stamina-num">' + info.stamina + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<button class="detail-btn" type="button">詳細</button>';
+
+    plate.querySelector(".detail-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDetailModal(floor);
+    });
+
+    plate.addEventListener("click", () => {
+      if (!isUnlocked) {
+        alert("先に " + (floor - 1) + "階 をクリアしてください！");
+        return;
+      }
+      startBattle(floor);
+    });
+
+    container.appendChild(plate);
+  }
+
+  switchScreen("towerFloor");
+  requestAnimationFrame(() => {
+    container.scrollTop = container.scrollHeight;
+  });
+}
+
+// ==========================================
+// 5. バトルシステム（敵3体連戦・星削り・制限時間クイズ）
+// ==========================================
+let battleState = {
+  floor: 1,
+  waveIndex: 0,
+  enemyStars: 3,
+  partyMaxHp: 100,
+  partyHp: 100,
+  selectedStar: 1,
+  currentQuestion: null,
+  timerInterval: null,
+  timeLeft: 15,
+  timeMax: 15,
+  isAnswering: false
+};
+
+const enemyVisuals = [
+  { name: "魔導スライム", icon: "👾" },
+  { name: "ガーゴイル", icon: "🦇" },
+  { name: "悪魔騎士", icon: "👹" },
+  { name: "古代ゴーレム", icon: "🗿" },
+  { name: "深淵の竜", icon: "🐉" }
+];
+
+function rollDifficultyForFloor(floor) {
+  const r = Math.random() * 100;
+  if (floor <= 3) {
+    if (r < 65) return 1;
+    if (r < 90) return 2;
+    return 3;
+  } else if (floor <= 7) {
+    if (r < 25) return 1;
+    if (r < 65) return 2;
+    if (r < 90) return 3;
+    return 4;
+  } else if (floor <= 12) {
+    if (r < 10) return 1;
+    if (r < 35) return 2;
+    if (r < 75) return 3;
+    if (r < 95) return 4;
+    return 5;
+  } else if (floor <= 16) {
+    if (r < 15) return 2;
+    if (r < 45) return 3;
+    if (r < 80) return 4;
+    return 5;
+  } else {
+    if (r < 20) return 3;
+    if (r < 60) return 4;
+    return 5;
+  }
+}
+
+function showBattleToast(text) {
+  const toast = document.getElementById("battleToast");
+  toast.textContent = text;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 1100);
+}
+
+function updatePartyHpUI() {
+  const pct = Math.max(0, (battleState.partyHp / battleState.partyMaxHp) * 100);
+  document.getElementById("partyHpText").textContent = "PARTY HP: " + battleState.partyHp + " / " + battleState.partyMaxHp;
+  for (let i = 0; i < 3; i++) {
+    const allyCard = document.getElementById("ally" + i);
+    allyCard.querySelector(".ally-hp-fill").style.width = pct + "%";
+  }
+}
+
+function spawnWaveEnemy() {
+  const info = floorMasterData[battleState.floor];
+  const waveNum = battleState.waveIndex + 1;
+  battleState.enemyStars = info.enemyStars[battleState.waveIndex];
+
+  document.getElementById("battleWaveText").textContent = "WAVE " + waveNum + " / 3";
+  document.getElementById("enemyStars").textContent = battleState.enemyStars;
+
+  if (waveNum === 3) {
+    document.getElementById("enemyName").textContent = "BOSS: " + info.boss;
+    document.getElementById("enemySprite").textContent = "👿";
+  } else {
+    const pick = enemyVisuals[(battleState.floor + waveNum) % enemyVisuals.length];
+    document.getElementById("enemyName").textContent = pick.name;
+    document.getElementById("enemySprite").textContent = pick.icon;
+  }
+
+  renderDifficultyPanels();
+}
+
+function renderDifficultyPanels() {
+  clearInterval(battleState.timerInterval);
+  battleState.isAnswering = false;
+
+  document.getElementById("difficultyPanelView").style.display = "grid";
+  document.getElementById("quizPanelView").style.display = "none";
+
+  const grid = document.getElementById("difficultyPanelView");
+  grid.innerHTML = "";
+
+  const starsList = [];
+  for (let i = 0; i < 4; i++) {
+    starsList.push(rollDifficultyForFloor(battleState.floor));
+  }
+  starsList.sort((a, b) => a - b);
+
+  starsList.forEach((star) => {
+    const btn = document.createElement("button");
+    btn.className = "diff-panel-btn star-" + star;
+    const starSymbols = "★".repeat(star);
+    btn.innerHTML =
+      '<div class="diff-stars-display">' + starSymbols + '</div>' +
+      '<div class="diff-power-text">攻撃力：★' + star + ' 削る</div>';
+    btn.addEventListener("click", () => startQuiz(star));
+    grid.appendChild(btn);
+  });
+}
+
+function startQuiz(starLevel) {
+  battleState.selectedStar = starLevel;
+  battleState.isAnswering = true;
+
+  const pool = integralQuestions[starLevel];
+  const qObj = pool[Math.floor(Math.random() * pool.length)];
+  battleState.currentQuestion = qObj;
+
+  document.getElementById("difficultyPanelView").style.display = "none";
+  document.getElementById("quizPanelView").style.display = "flex";
+
+  document.getElementById("quizDiffLabel").textContent = "難易度：" + "★".repeat(starLevel) + "（正解で★" + starLevel + "減少）";
+  document.getElementById("questionFormula").innerHTML = qObj.q;
+
+  const indexedChoices = qObj.choices.map((text, idx) => ({ text: text, isCorrect: idx === qObj.ans }));
+  indexedChoices.sort(() => Math.random() - 0.5);
+
+  const choicesList = document.getElementById("choicesList");
+  choicesList.innerHTML = "";
+
+  indexedChoices.forEach((choice, i) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.innerHTML =
+      '<span class="choice-num c' + (i + 1) + '">' + (i + 1) + '</span>' +
+      '<span class="choice-formula">' + choice.text + '</span>';
+    btn.addEventListener("click", () => handleAnswer(choice.isCorrect, false));
+    choicesList.appendChild(btn);
+  });
+
+  battleState.timeMax = TIME_LIMIT_BY_STAR[starLevel];
+  battleState.timeLeft = battleState.timeMax;
+  updateTimerUI();
+
+  clearInterval(battleState.timerInterval);
+  battleState.timerInterval = setInterval(() => {
+    battleState.timeLeft = Math.max(0, battleState.timeLeft - 0.1);
+    updateTimerUI();
+    if (battleState.timeLeft <= 0) {
+      clearInterval(battleState.timerInterval);
+      handleAnswer(false, true);
+    }
+  }, 100);
+}
+
+function updateTimerUI() {
+  document.getElementById("quizTimerText").textContent = "残り " + battleState.timeLeft.toFixed(1) + "秒";
+  const pct = (battleState.timeLeft / battleState.timeMax) * 100;
+  const fill = document.getElementById("timerBarFill");
+  fill.style.width = pct + "%";
+  if (pct <= 25) fill.classList.add("danger");
+  else fill.classList.remove("danger");
+}
+
+function handleAnswer(isCorrect, isTimeout) {
+  if (!battleState.isAnswering) return;
+  battleState.isAnswering = false;
+  clearInterval(battleState.timerInterval);
+
+  if (isCorrect) {
+    const dmg = battleState.selectedStar;
+    battleState.enemyStars = Math.max(0, battleState.enemyStars - dmg);
+    document.getElementById("enemyStars").textContent = battleState.enemyStars;
+
+    const enemyCard = document.getElementById("enemyCard");
+    enemyCard.classList.remove("hit-shake");
+    void enemyCard.offsetWidth;
+    enemyCard.classList.add("hit-shake");
+
+    showBattleToast("正解！ 敵の★を " + dmg + " 削った！");
+
+    setTimeout(() => {
+      if (battleState.enemyStars <= 0) {
+        if (battleState.waveIndex < 2) {
+          battleState.waveIndex++;
+          showBattleToast("撃破！ 次の敵が現れた！");
+          spawnWaveEnemy();
+        } else {
+          finishBattle(true);
+        }
+      } else {
+        renderDifficultyPanels();
+      }
+    }, 850);
+  } else {
+    const penalty = Math.ceil(battleState.partyMaxHp / 5);
+    battleState.partyHp = Math.max(0, battleState.partyHp - penalty);
+    updatePartyHpUI();
+
+    for (let i = 0; i < 3; i++) {
+      const card = document.getElementById("ally" + i);
+      card.classList.add("damage-flash");
+      setTimeout(() => card.classList.remove("damage-flash"), 400);
+    }
+
+    showBattleToast(isTimeout ? "時間切れ！ HPが20%減少！" : "不正解… HPが20%減少！");
+
+    setTimeout(() => {
+      if (battleState.partyHp <= 0) {
+        finishBattle(false);
+      } else {
+        renderDifficultyPanels();
+      }
+    }, 950);
+  }
+}
+
+function startBattle(floor) {
+  const info = floorMasterData[floor];
+  battleState.floor = floor;
+  battleState.waveIndex = 0;
+  battleState.partyMaxHp = 100;
+  battleState.partyHp = 100;
+
+  document.getElementById("battleFloorName").textContent = floor + "階 " + info.title;
+  updatePartyHpUI();
+  switchScreen("battle");
+  spawnWaveEnemy();
+}
+
+function finishBattle(isWin) {
+  clearInterval(battleState.timerInterval);
+  const header = document.getElementById("resultModalHeader");
+  const title = document.getElementById("resultModalTitle");
+  const body = document.getElementById("resultModalBody");
+
+  if (isWin) {
+    const floor = battleState.floor;
+    const info = floorMasterData[floor];
+    const isFirstClear = floor > clearedFloor;
+    if (isFirstClear) {
+      clearedFloor = floor;
+      localStorage.setItem("towerClearedFloor", clearedFloor);
+    }
+
+    header.style.background = "linear-gradient(90deg, #eab308, #b45309)";
+    title.textContent = "🎉 STAGE CLEAR! 🎉";
+    let html = '<p style="font-size:16px; font-weight:bold; color:#fde047;">「' + floor + '階 ' + info.title + '」突破！</p>';
+    html += '<p>' + (isFirstClear ? '初クリア報酬：<strong>' + info.reward + '</strong> を獲得！' : 'クリア済みステージです！') + '</p>';
+    if (floor === 10 && isFirstClear) {
+      html += '<p style="color:#38bdf8; font-weight:bold;">🔓 「覇者の塔（11階〜最上階）」が解放されました！</p>';
+    }
+    body.innerHTML = html;
+  } else {
+    header.style.background = "linear-gradient(90deg, #dc2626, #7f1d1d)";
+    title.textContent = "💀 GAME OVER 💀";
+    body.innerHTML =
+      '<p style="font-size:15px; font-weight:bold; color:#fca5a5;">パーティのHPが0になってしまった…</p>' +
+      '<p style="font-size:12px; color:#94a3b8;">不定積分の計算を見直して再挑戦しよう！</p>';
+  }
+
+  document.getElementById("resultModal").classList.add("open");
+}
+
+// ==========================================
+// 6. ボタンイベント登録
+// ==========================================
+document.getElementById("openQuestBtn").addEventListener("click", () => switchScreen("quest"));
+
+document.getElementById("openTowerBtn").addEventListener("click", () => {
+  renderTowerAreas();
+  switchScreen("towerArea");
+});
+
+document.getElementById("openTrainingBtn").addEventListener("click", () => {
+  alert("「訓練場」は今後実装予定です！");
+});
+
+document.getElementById("areaLowerBanner").addEventListener("click", () => {
+  openFloorList(1, 10, "覇者の塔（1階〜10階）", false);
+});
+
+document.getElementById("areaUpperBanner").addEventListener("click", () => {
+  if (clearedFloor < 10) {
+    alert("🔒 「1階〜10階」をすべてクリアすると挑戦できます！");
+    return;
+  }
+  openFloorList(11, MAX_FLOOR, "覇者の塔（11階〜最上階）", true);
+});
+
+document.getElementById("backToQuestBtn").addEventListener("click", () => switchScreen("quest"));
+
+document.getElementById("backToTowerAreaBtn").addEventListener("click", () => {
+  renderTowerAreas();
+  switchScreen("towerArea");
+});
+
+document.getElementById("resetTowerBtn").addEventListener("click", () => {
+  if (confirm("覇者の塔のクリア状況を0階にリセットしますか？")) {
+    clearedFloor = 0;
+    localStorage.setItem("towerClearedFloor", 0);
+    renderTowerAreas();
+  }
+});
+
+document.getElementById("openRetireModalBtn").addEventListener("click", () => {
+  document.getElementById("retireModal").classList.add("open");
+});
+
+document.getElementById("cancelRetireBtn").addEventListener("click", () => {
+  document.getElementById("retireModal").classList.remove("open");
+});
+
+document.getElementById("confirmRetireBtn").addEventListener("click", () => {
+  clearInterval(battleState.timerInterval);
+  document.getElementById("retireModal").classList.remove("open");
+  openFloorList(currentAreaParams.start, currentAreaParams.end, currentAreaParams.title, currentAreaParams.isUpper);
+});
+
+document.getElementById("closeResultModalBtn").addEventListener("click", () => {
+  document.getElementById("resultModal").classList.remove("open");
+  openFloorList(currentAreaParams.start, currentAreaParams.end, currentAreaParams.title, currentAreaParams.isUpper);
+});
+
+document.querySelectorAll(".action-btn[data-action]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    alert("「" + btn.dataset.action + "」画面へ移動します（今後実装予定）");
+  });
+});
+
+document.querySelectorAll(".nav-item").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+
+    const tabName = tab.dataset.tab;
+    if (tabName === "ホーム") {
+      switchScreen("home");
+    } else {
+      alert("「" + tabName + "」タブを選択しました（今後実装予定）");
+    }
+  });
+});
+
+document.getElementById("leaderCharacter").addEventListener("click", () => {
+  alert("リーダーキャラクター：「さあ、覇者の塔で不定積分を極めよう！」");
+});
+
+renderHeader();
