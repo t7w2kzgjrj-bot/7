@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>積分クエスト - 覇者の塔</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <div class="background-layer" id="bgLayer"></div>
+
+    <!-- 共通上部ヘッダー -->
+    <header class="top-header" id="globalHeader">
+      <div class="user-info-box">
+        <div class="user-name" id="userName">プレイヤー太郎</div>
+        <div class="stamina-container">
+          <span class="stamina-label">スタミナ</span>
+          <div class="stamina-bar-bg">
+            <div class="stamina-bar-fill" id="staminaBar" style="width: 60%;"></div>
+            <span class="stamina-text" id="staminaText">200 / 335</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fame-badge">
+        <span class="fame-label">名声</span>
+        <span class="fame-value" id="fameValue">120</span>
+      </div>
+
+      <div class="currency-box">
+        <div class="currency-item orb">
+          <span class="currency-icon">🔮</span>
+          <span class="currency-value" id="orbCount">218</span>
+          <button class="add-btn" onclick="alert('オーブ購入画面（準備中）')">+</button>
+        </div>
+        <div class="currency-item coin">
+          <span class="currency-icon">🪙</span>
+          <span class="currency-value" id="coinCount">23,704,550</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 画面A：ホーム画面 -->
+    <div class="screen active" id="homeScreen">
+      <main class="main-character-area">
+        <div class="leader-stage">
+          <div class="char-aura fire-aura" id="leaderAura"></div>
+          <div class="leader-frame fire-frame" id="leaderFrame">
+            <img class="leader-portrait" id="leaderImg" src="IMG_8958.jpeg" alt="リーダー">
+            <div class="leader-name-plate" id="leaderNamePlate">
+              <span class="attr-dot fire-dot" id="leaderAttrDot">🔥</span>
+              <span id="leaderNameText">上園</span>
+            </div>
+          </div>
+
+          <!-- 3体切り替えセレクター -->
+          <div class="leader-selector-bar">
+            <button class="char-select-btn active" data-char="uezono">
+              <img src="IMG_8958.jpeg" alt="上園">
+              <span>🔥上園</span>
+            </button>
+            <button class="char-select-btn" data-char="fukushima">
+              <img src="IMG_8959.jpeg" alt="福島">
+              <span>🍃福島</span>
+            </button>
+            <button class="char-select-btn" data-char="tohyama">
+              <img src="IMG_8960.jpeg" alt="遠山">
+              <span>💧遠山</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <section class="action-area">
+        <button class="action-btn mission-btn" data-action="ミッション">
+          <span class="btn-icon">📋</span>
+          <span class="btn-text">ミッション</span>
+        </button>
+
+        <button class="action-btn quest-btn" id="openQuestBtn">
+          <span class="quest-ring"></span>
+          <span class="btn-text">クエスト</span>
+        </button>
+
+        <button class="action-btn multi-btn" data-action="マルチ参加">
+          <span class="btn-icon">👥</span>
+          <span class="btn-text">マルチ参加</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- 画面B：クエスト選択画面 -->
+    <div class="screen" id="questScreen">
+      <div class="quest-stage-area">
+        <div class="magic-circle"></div>
+        <div class="quest-nodes-row">
+          <button class="quest-node-btn" id="openTowerBtn">
+            <div class="node-icon-wrap tower-glow">
+              <span class="node-icon">🗼</span>
+            </div>
+            <span class="node-label">覇者の塔</span>
+          </button>
+
+          <button class="quest-node-btn" id="openTrainingBtn">
+            <div class="node-icon-wrap training-glow">
+              <span class="node-icon">⚔️</span>
+            </div>
+            <span class="node-label">訓練場</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 画面C：覇者の塔（エリア選択） -->
+    <div class="screen" id="towerAreaScreen">
+      <div class="sub-header">
+        <button class="back-btn" id="backToQuestBtn">⬅</button>
+        <h2 class="sub-title">覇者の塔</h2>
+        <button class="reset-debug-btn" id="resetTowerBtn">リセット</button>
+      </div>
+
+      <div class="tower-area-list">
+        <div class="tower-banner locked" id="areaUpperBanner">
+          <div class="banner-badge" id="upperBadge">🔒 LOCKED</div>
+          <div class="banner-body">
+            <div class="banner-text-group">
+              <div class="banner-title">覇者の塔（11階〜最上階）</div>
+              <div class="banner-sub" id="upperSubText">※1階〜10階をすべてクリアで解放</div>
+            </div>
+            <div class="banner-thumb upper-thumb">⚡🗼⚡</div>
+          </div>
+          <div class="lock-overlay" id="upperLockOverlay">
+            <span>🔒 1階〜10階を全クリアで解放</span>
+          </div>
+        </div>
+
+        <div class="tower-banner" id="areaLowerBanner">
+          <div class="banner-badge new" id="lowerBadge">NEW</div>
+          <div class="banner-body">
+            <div class="banner-text-group">
+              <div class="banner-title">覇者の塔（1階〜10階）</div>
+              <div class="banner-sub" id="lowerSubText">クリア状況: 0 / 10 階</div>
+            </div>
+            <div class="banner-thumb lower-thumb">🗼</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 画面D：覇者の塔（階層選択） -->
+    <div class="screen" id="towerFloorScreen">
+      <div class="sub-header">
+        <button class="back-btn" id="backToTowerAreaBtn">⬅</button>
+        <h2 class="sub-title">覇者の塔</h2>
+      </div>
+
+      <div class="floor-screen-wrapper">
+        <div class="tower-banner header-banner">
+          <div class="banner-badge new" id="selectedAreaBadge">NEW</div>
+          <div class="banner-body">
+            <div class="banner-text-group">
+              <div class="banner-title" id="selectedAreaTitle">覇者の塔（1階〜10階）</div>
+              <div class="banner-sub" id="selectedAreaSub">クリア状況: 0 / 10 階</div>
+            </div>
+            <div class="banner-thumb lower-thumb" id="selectedAreaThumb">🗼</div>
+          </div>
+        </div>
+
+        <div class="floor-list" id="floorListContainer"></div>
+      </div>
+    </div>
+
+    <!-- 画面E：バトル画面 -->
+    <div class="screen" id="battleScreen">
+      <div class="battle-upper-field" id="battleField">
+        <div class="battle-top-bar">
+          <div class="battle-floor-badge" id="battleFloorName">1階 始まりの試練</div>
+          <div class="battle-wave-badge" id="battleWaveText">WAVE 1 / 3</div>
+        </div>
+
+        <div class="enemy-stage">
+          <div class="enemy-card" id="enemyCard">
+            <div class="enemy-aura" id="enemyAura"></div>
+            <div class="enemy-name-tag" id="enemyName">紅蓮の魔獣</div>
+            <div class="enemy-svg-wrap" id="enemySprite"></div>
+            <div class="slash-fx" id="slashFx"></div>
+            <div class="enemy-star-badge" id="enemyStarBadge">
+              <span class="star-icon">★</span>
+              <span class="star-count" id="enemyStars">3</span>
+            </div>
+          </div>
+          <div class="battle-toast" id="battleToast"></div>
+        </div>
+
+        <!-- 味方パーティ3体（上園・福島・遠山） -->
+        <div class="ally-party-row">
+          <div class="ally-card fire-card" id="ally0">
+            <img class="ally-portrait" src="IMG_8958.jpeg" alt="上園">
+            <div class="ally-name-mini">上園</div>
+            <div class="ally-hp-bg"><div class="ally-hp-fill" style="width:100%"></div></div>
+          </div>
+          <div class="ally-card wood-card" id="ally1">
+            <img class="ally-portrait" src="IMG_8959.jpeg" alt="福島">
+            <div class="ally-name-mini">福島</div>
+            <div class="ally-hp-bg"><div class="ally-hp-fill" style="width:100%"></div></div>
+          </div>
+          <div class="ally-card water-card" id="ally2">
+            <img class="ally-portrait" src="IMG_8960.jpeg" alt="遠山">
+            <div class="ally-name-mini">遠山</div>
+            <div class="ally-hp-bg"><div class="ally-hp-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-lower-panel">
+        <div class="difficulty-grid" id="difficultyPanelView"></div>
+
+        <div class="quiz-view" id="quizPanelView" style="display: none;">
+          <div class="question-box">
+            <div class="question-meta">
+              <span id="quizDiffLabel">難易度：★★</span>
+              <span id="quizTimerText">残り 15.0秒</span>
+            </div>
+            <div class="question-formula" id="questionFormula"></div>
+            <div class="timer-bar-bg">
+              <div class="timer-bar-fill" id="timerBarFill" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div class="choices-list" id="choicesList"></div>
+        </div>
+
+        <div class="battle-bottom-bar">
+          <button class="retire-btn" id="openRetireModalBtn">リタイア</button>
+          <div class="party-hp-status" id="partyHpText">PARTY HP: 100 / 100</div>
+        </div>
+      </div>
+
+      <!-- ⭕️正解 / ❌不正解 リアルカットインオーバーレイ -->
+      <div class="judge-overlay" id="judgeOverlay">
+        <div class="judge-ring" id="judgeRing"></div>
+        <div class="judge-symbol" id="judgeSymbol">⭕️</div>
+        <div class="judge-label" id="judgeLabel">正解！</div>
+      </div>
+    </div>
+
+    <!-- モーダル類 -->
+    <div class="modal-backdrop" id="detailModal">
+      <div class="detail-modal-box">
+        <div class="detail-modal-header">
+          <span id="detailModalTitle">1階 ステージ詳細</span>
+        </div>
+        <div class="detail-modal-body" id="detailModalBody"></div>
+        <button class="detail-close-btn" id="closeDetailModalBtn">閉じる</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="retireModal">
+      <div class="detail-modal-box">
+        <div class="detail-modal-header" style="background: linear-gradient(90deg, #dc2626, #7f1d1d);">
+          <span>リタイア確認</span>
+        </div>
+        <div class="detail-modal-body" style="text-align:center;">
+          <p>本当にバトルをリタイアしますか？</p>
+          <p style="font-size:12px; color:#94a3b8;">※進行中のバトルデータは破棄されます</p>
+        </div>
+        <div style="display:flex; gap:10px; padding:0 16px 14px;">
+          <button class="detail-close-btn" id="cancelRetireBtn" style="margin:0; flex:1;">続ける</button>
+          <button class="detail-close-btn" id="confirmRetireBtn" style="margin:0; flex:1; background:#dc2626; border-color:#fca5a5;">リタイアする</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="resultModal">
+      <div class="detail-modal-box">
+        <div class="detail-modal-header" id="resultModalHeader">
+          <span id="resultModalTitle">STAGE CLEAR!</span>
+        </div>
+        <div class="detail-modal-body" id="resultModalBody" style="text-align:center;"></div>
+        <button class="detail-close-btn" id="closeResultModalBtn" style="background:#0284c7; border-color:#7dd3fc;">塔へ戻る</button>
+      </div>
+    </div>
+
+    <!-- 共通下部フッター -->
+    <nav class="bottom-nav" id="globalFooter">
+      <button class="nav-item active" data-tab="ホーム">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">ホーム</span>
+      </button>
+      <button class="nav-item" data-tab="モンスター">
+        <span class="nav-icon">🐉</span>
+        <span class="nav-label">モンスター</span>
+      </button>
+      <button class="nav-item" data-tab="フレンド">
+        <span class="nav-icon">🤝</span>
+        <span class="nav-label">フレンド</span>
+      </button>
+      <button class="nav-item" data-tab="ガチャ">
+        <span class="nav-icon">✨</span>
+        <span class="nav-label">ガチャ</span>
+      </button>
+      <button class="nav-item" data-tab="克服">
+        <span class="nav-icon">🔥</span>
+        <span class="nav-label">克服</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
